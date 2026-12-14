@@ -117,6 +117,19 @@
     .meal-entry { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 2px 0; }
     .meal-tags { font-size: 11px; color: var(--primary-dark); margin-left: 4px; }
     .del-x { background: none; border: none; color: #9ca3af; font-size: 15px; cursor: pointer; padding: 0 4px; }
+    .edit-ico { background: none; border: none; color: var(--sub); font-size: 14px; cursor: pointer; padding: 2px 5px; }
+    .meal-actions { display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    .history-item {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+      padding: 9px 4px; border-bottom: 1px solid var(--border); cursor: pointer;
+    }
+    .history-item:last-child { border-bottom: none; }
+    .history-item:active { background: #f9fafb; }
+    .history-meta { font-size: 11px; color: var(--sub); display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+    .history-menu { font-size: 14px; font-weight: 600; color: var(--text); }
+    .history-memo { font-size: 12px; color: var(--sub); margin-top: 2px; }
+    .stat-bar-row.clickable { cursor: pointer; padding: 2px 4px; border-radius: 6px; }
+    .stat-bar-row.clickable:active { background: var(--bg); }
     .snack-row { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 6px; }
     .snack-badge {
       display: inline-flex; align-items: center; gap: 4px; font-size: 12px;
@@ -273,8 +286,35 @@
     </div>
 
     <div class="card">
-      <div class="card-title">📅 直近7日間の振り返り</div>
+      <div class="card-title">
+        <span>📅 直近7日間の振り返り</span>
+        <span style="font-size:11px; font-weight:normal;">タップまたは✏️で編集</span>
+      </div>
       <div id="recent-logs"></div>
+    </div>
+
+    <div class="card" id="history-card">
+      <div class="card-title">
+        <span>🔍 過去ログを検索・編集</span>
+        <span id="history-count" style="font-size:12px; font-weight:normal;"></span>
+      </div>
+      <div style="display:flex; gap:6px; margin-bottom:8px;">
+        <input type="text" id="hist-search" placeholder="料理名・#タグ・メモで検索..." oninput="resetAndRenderHistory()">
+        <select id="hist-month" style="width:128px; flex-shrink:0;" onchange="resetAndRenderHistory()">
+          <option value="">すべての月</option>
+        </select>
+      </div>
+      <div class="chips" id="hist-meal-filter">
+        <span class="chip active" onclick="setHistMealFilter('', this)">すべて</span>
+        <span class="chip" onclick="setHistMealFilter('朝', this)">朝</span>
+        <span class="chip" onclick="setHistMealFilter('昼', this)">昼</span>
+        <span class="chip" onclick="setHistMealFilter('晩', this)">晩</span>
+        <span class="chip" onclick="setHistMealFilter('間食・他', this)">間食・他</span>
+      </div>
+      <div id="history-logs"></div>
+      <div id="history-more-wrap" style="margin-top:10px; display:none;">
+        <button class="btn btn-outline" style="width:100%;" onclick="loadMoreHistory()">さらに表示する</button>
+      </div>
     </div>
 
     <div class="card">
@@ -454,6 +494,51 @@
   </div>
 </div>
 
+<!-- 献立ログ編集モーダル -->
+<div class="modal-bg" id="modal-log-editor" onclick="if(event.target===this) closeModal('modal-log-editor')">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h2>✏️ 献立ログを編集</h2>
+      <button class="del-x" style="font-size:22px;" onclick="closeModal('modal-log-editor')">×</button>
+    </div>
+    <input type="hidden" id="edit-log-rowIndex">
+    <input type="hidden" id="edit-log-recipeId">
+
+    <div class="row-2">
+      <div class="form-group">
+        <label>日付 *</label>
+        <input type="date" id="edit-log-date">
+      </div>
+      <div class="form-group">
+        <label>時間帯 *</label>
+        <select id="edit-log-mealTime">
+          <option value="朝">朝</option>
+          <option value="昼">昼</option>
+          <option value="晩">晩</option>
+          <option value="間食・他">間食・他</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>メニュー名 *</label>
+      <input type="text" id="edit-log-menu" placeholder="例：唐揚げ、味噌汁">
+    </div>
+    <div class="form-group">
+      <label>ハッシュタグ（タップまたは自由入力）</label>
+      <input type="text" id="edit-log-tags" placeholder="#和食 #鶏肉 #外食">
+      <div class="chips" id="edit-log-tag-chips"></div>
+    </div>
+    <div class="form-group">
+      <label>メモ</label>
+      <input type="text" id="edit-log-memo" placeholder="店名や感想など">
+    </div>
+    <div style="display:flex; gap:8px; margin-top:14px;">
+      <button class="btn btn-danger-soft" style="white-space:nowrap;" onclick="deleteFromLogEditor()">🗑 削除</button>
+      <button class="btn btn-primary" style="flex:1;" onclick="submitLogEdit()">変更を保存する</button>
+    </div>
+  </div>
+</div>
+
 <!-- 接続設定モーダル -->
 <div class="modal-bg" id="modal-settings" onclick="if(event.target===this && localStorage.getItem('gasUrl')) closeModal('modal-settings')">
   <div class="modal-sheet">
@@ -480,6 +565,7 @@
   let DB = { logs: [], recipes: [], shopping: [] };
   let currentMealTime = '晩';
   let recFilter = { cat: 'すべて', eff: 'すべて' };
+  let histState = { mealTime: '', limit: 30 };
   let comboState = { activeSet: new Set(), allPool: [], includeDessert: false, quickOnly: false };
 
   // --- Utilities ---
@@ -615,6 +701,8 @@
     renderFrequentChips();
     renderTagChips();
     renderRecent7Days();
+    populateHistoryMonths();
+    renderHistoryLogs();
     renderTagStats();
   }
 
@@ -746,13 +834,13 @@
       const slots = ['朝','昼','晩'].map(slot => {
         const items = dayLogs.filter(l => l.mealTime === slot);
         const content = items.length ? items.map(it =>
-          `<div class="meal-entry"><span>${esc(it.menu)}<span class="meal-tags">${esc(it.tags)}</span></span><button class="del-x" onclick="removeLog(${it.rowIndex})">×</button></div>`
+          `<div class="meal-entry"><span style="cursor:pointer; flex:1;" onclick="openLogEditor(${it.rowIndex})">${esc(it.menu)}<span class="meal-tags">${esc(it.tags)}</span></span><span class="meal-actions"><button class="edit-ico" onclick="openLogEditor(${it.rowIndex})">✏️</button><button class="del-x" onclick="removeLog(${it.rowIndex})">×</button></span></div>`
         ).join('') : '<span style="color:#d1d5db;">—</span>';
         return `<div class="meal-label">${slot}</div><div>${content}</div>`;
       }).join('');
       const snacks = dayLogs.filter(l => l.mealTime === '間食・他');
       const snackHtml = snacks.length ? `<div class="snack-row">${snacks.map(s =>
-        `<span class="snack-badge">🍰 ${esc(s.menu)} <button class="del-x" style="font-size:12px;" onclick="removeLog(${s.rowIndex})">×</button></span>`
+        `<span class="snack-badge" style="cursor:pointer;" onclick="openLogEditor(${s.rowIndex})">🍰 ${esc(s.menu)} <button class="del-x" style="font-size:12px;" onclick="event.stopPropagation(); removeLog(${s.rowIndex})">×</button></span>`
       ).join('')}</div>` : '';
       return `<div class="day-block"><div class="day-header">${label}</div><div class="meal-grid">${slots}</div>${snackHtml}</div>`;
     }).join('');
@@ -777,13 +865,184 @@
       statsEl.innerHTML = '<div style="font-size:13px; color:var(--sub);">直近30日のタグ付き記録がまだありません。</div>';
     } else {
       statsEl.innerHTML = sorted.map(([tag, cnt]) =>
-        `<div class="stat-bar-row"><div class="stat-label">${esc(tag)}</div><div class="stat-track"><div class="stat-fill" style="width:${Math.round(cnt/maxVal*100)}%"></div></div><div class="stat-cnt">${cnt}回</div></div>`
+        `<div class="stat-bar-row clickable" onclick="filterHistoryByTag('${esc(tag)}')" title="タップして過去ログを絞り込み"><div class="stat-label">${esc(tag)}</div><div class="stat-track"><div class="stat-fill" style="width:${Math.round(cnt/maxVal*100)}%"></div></div><div class="stat-cnt">${cnt}回</div></div>`
       ).join('');
     }
     const neglected = Array.from(allTags).filter(t => !recentCounts[t]);
     document.getElementById('neglected-tags').innerHTML = neglected.length
       ? `💡 ご無沙汰タグ（30日以上なし）：${neglected.slice(0,6).map(esc).join(' ')}`
       : '';
+  }
+
+  // --- Past Logs Search & Direct Edit ---
+  function populateHistoryMonths() {
+    const sel = document.getElementById('hist-month');
+    const prevVal = sel.value;
+    const months = new Set();
+    DB.logs.forEach(l => {
+      if (l.date && l.date.length >= 7) months.add(l.date.slice(0, 7));
+    });
+    const sorted = Array.from(months).sort().reverse();
+    sel.innerHTML = '<option value="">すべての月</option>' + sorted.map(m => `<option value="${esc(m)}">${esc(m.replace('-', '年'))}月</option>`).join('');
+    if (prevVal && sorted.includes(prevVal)) sel.value = prevVal;
+  }
+
+  function setHistMealFilter(mealTime, el) {
+    histState.mealTime = mealTime;
+    histState.limit = 30;
+    el.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    renderHistoryLogs();
+  }
+
+  function resetAndRenderHistory() {
+    histState.limit = 30;
+    renderHistoryLogs();
+  }
+
+  function loadMoreHistory() {
+    histState.limit += 30;
+    renderHistoryLogs();
+  }
+
+  function filterHistoryByTag(tag) {
+    document.getElementById('hist-search').value = tag;
+    document.getElementById('hist-month').value = '';
+    histState.limit = 30;
+    renderHistoryLogs();
+    document.getElementById('history-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    toast(`「${tag}」で過去ログを絞り込みました`);
+  }
+
+  function renderHistoryLogs() {
+    const q = (document.getElementById('hist-search').value || '').trim().toLowerCase();
+    const month = document.getElementById('hist-month').value || '';
+    const mealFilter = histState.mealTime;
+    const mealOrder = { '間食・他': 4, '晩': 3, '昼': 2, '朝': 1 };
+
+    let filtered = DB.logs.filter(l => {
+      if (month && !String(l.date || '').startsWith(month)) return false;
+      if (mealFilter && l.mealTime !== mealFilter) return false;
+      if (q) {
+        const hay = `${l.date} ${l.menu} ${l.tags} ${l.memo}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    filtered.sort((a, b) => {
+      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+      const ma = mealOrder[a.mealTime] || 0;
+      const mb = mealOrder[b.mealTime] || 0;
+      if (ma !== mb) return mb - ma;
+      return b.rowIndex - a.rowIndex;
+    });
+
+    document.getElementById('history-count').textContent = `${filtered.length}件`;
+    const sliced = filtered.slice(0, histState.limit);
+    const wd = ['日','月','火','水','木','金','土'];
+
+    const el = document.getElementById('history-logs');
+    if (!sliced.length) {
+      el.innerHTML = '<div style="font-size:13px; color:var(--sub); padding:8px 0;">該当する記録がありません。</div>';
+    } else {
+      el.innerHTML = sliced.map(l => {
+        let dateDisp = l.date;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(l.date)) {
+          const dt = new Date(l.date + 'T00:00:00');
+          dateDisp = `${l.date.replace(/-/g, '/')}(${wd[dt.getDay()]})`;
+        }
+        return `<div class="history-item" onclick="openLogEditor(${l.rowIndex})">
+          <div style="flex:1; min-width:0;">
+            <div class="history-meta">
+              <span>${esc(dateDisp)}</span>
+              <span class="badge">${esc(l.mealTime || '未設定')}</span>
+            </div>
+            <div class="history-menu">${esc(l.menu)} <span class="meal-tags">${esc(l.tags)}</span></div>
+            ${l.memo ? `<div class="history-memo">📝 ${esc(l.memo)}</div>` : ''}
+          </div>
+          <button class="edit-ico" onclick="event.stopPropagation(); openLogEditor(${l.rowIndex})">✏️</button>
+        </div>`;
+      }).join('');
+    }
+
+    const moreWrap = document.getElementById('history-more-wrap');
+    moreWrap.style.display = filtered.length > histState.limit ? 'block' : 'none';
+  }
+
+  function openLogEditor(rowIndex) {
+    const log = DB.logs.find(l => l.rowIndex === rowIndex);
+    if (!log) return;
+    document.getElementById('edit-log-rowIndex').value = log.rowIndex;
+    document.getElementById('edit-log-recipeId').value = log.recipeId || '';
+    document.getElementById('edit-log-date').value = log.date || todayStr();
+    const sel = document.getElementById('edit-log-mealTime');
+    sel.value = ['朝','昼','晩','間食・他'].includes(log.mealTime) ? log.mealTime : '晩';
+    document.getElementById('edit-log-menu').value = log.menu || '';
+    document.getElementById('edit-log-tags').value = log.tags || '';
+    document.getElementById('edit-log-memo').value = log.memo || '';
+
+    // Render tag chips inside edit modal
+    const baseTags = ['#和食', '#洋食', '#中華', '#麺類', '#鶏肉', '#豚肉', '#魚', '#外食', '#デザート'];
+    const counts = {};
+    DB.logs.forEach(l => {
+      String(l.tags || '').split(/\s+/).filter(t => t.startsWith('#')).forEach(t => counts[t] = (counts[t]||0)+1);
+    });
+    const top = Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+    const list = Array.from(new Set([...top.slice(0,8), ...baseTags])).slice(0, 12);
+    document.getElementById('edit-log-tag-chips').innerHTML = list.map(t =>
+      `<span class="chip" onclick="toggleEditLogTag('${esc(t)}')">${esc(t)}</span>`
+    ).join('');
+
+    document.getElementById('modal-log-editor').classList.add('open');
+  }
+
+  function toggleEditLogTag(tag) {
+    const el = document.getElementById('edit-log-tags');
+    const parts = el.value.trim().split(/\s+/).filter(Boolean);
+    const idx = parts.indexOf(tag);
+    if (idx >= 0) parts.splice(idx, 1); else parts.push(tag);
+    el.value = parts.join(' ');
+  }
+
+  function submitLogEdit() {
+    const menu = document.getElementById('edit-log-menu').value.trim();
+    if (!menu) { toast('メニュー名を入力してください'); return; }
+    const entry = {
+      rowIndex: Number(document.getElementById('edit-log-rowIndex').value),
+      date: document.getElementById('edit-log-date').value || todayStr(),
+      mealTime: document.getElementById('edit-log-mealTime').value,
+      menu: menu,
+      recipeId: document.getElementById('edit-log-recipeId').value,
+      tags: document.getElementById('edit-log-tags').value.trim(),
+      memo: document.getElementById('edit-log-memo').value.trim()
+    };
+    showLoading(true);
+    apiCall('updateMealLog', entry).then(data => {
+      if (!data) return;
+      DB = data;
+      initComboPool();
+      renderAll();
+      closeModal('modal-log-editor');
+      showLoading(false);
+      toast('記録を更新しました！');
+    }).catch(e => { showLoading(false); alert(e.message); });
+  }
+
+  function deleteFromLogEditor() {
+    const rowIndex = Number(document.getElementById('edit-log-rowIndex').value);
+    if (!rowIndex) return;
+    if (!confirm('この記録を削除しますか？')) return;
+    showLoading(true);
+    apiCall('deleteMealLog', { rowIndex }).then(data => {
+      if (!data) return;
+      DB = data;
+      initComboPool();
+      renderAll();
+      closeModal('modal-log-editor');
+      showLoading(false);
+      toast('削除しました');
+    }).catch(e => { showLoading(false); alert(e.message); });
   }
 
   // ========== 2. RECIPES TAB ==========
