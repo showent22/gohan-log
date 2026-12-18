@@ -893,6 +893,7 @@
       <input type="text" id="set-pass" placeholder="例：gohan2026">
     </div>
     <button class="btn btn-primary" onclick="saveSettings()">保存して接続する</button>
+    <div id="app-version-info" style="margin-top:14px; padding-top:10px; border-top:1px solid var(--border); font-size:11px; color:var(--sub); text-align:center;"></div>
   </div>
 </div>
 
@@ -911,6 +912,7 @@
   let pendingSyncCount = 0;
   let tempSeq = 0;
 
+  const APP_VERSION = 'v6.1 (2026-12-18)';
   const DEFAULT_VISIBLE_TAGS = ['#和食', '#洋食', '#中華', '#麺類', '#鶏肉', '#豚肉', '#魚', '#外食', '#既製品', '#デザート'];
   const EXCLUDE_MENU_WORDS = new Set(['なし', '飲み会', 'のみかい', '外食', '弁当', 'おにぎり']);
 
@@ -965,8 +967,12 @@
     const tags = String(log.tags || '').split(/\s+/);
     return tags.includes('#既製品');
   }
+  function isHomeParentsLog(log) {
+    const tags = String(log.tags || '').split(/\s+/);
+    return tags.includes('#実家');
+  }
   function isNonCookingLog(log) {
-    return isEatingOutLog(log) || isReadyMadeLog(log);
+    return isEatingOutLog(log) || isReadyMadeLog(log) || isHomeParentsLog(log);
   }
   function effortBadge(eff) {
     if (eff === 'サクッと') return '⚡サクッと';
@@ -988,6 +994,11 @@
   function openSettings() {
     document.getElementById('set-url').value = localStorage.getItem('gasUrl') || '';
     document.getElementById('set-pass').value = localStorage.getItem('gasPass') || '';
+    const verEl = document.getElementById('app-version-info');
+    if (verEl) {
+      const apiVer = (DB && DB.apiVersion) ? DB.apiVersion : 'v4';
+      verEl.textContent = `App: ${APP_VERSION} ／ API: ${apiVer}`;
+    }
     document.getElementById('modal-settings').classList.add('open');
   }
 
@@ -1180,7 +1191,8 @@
     sorted.forEach(l => {
       const eatingOut = isEatingOutLog(l);
       const readyMade = isReadyMadeLog(l);
-      if (!includeNonCooking && (eatingOut || readyMade)) return;
+      const homeParents = isHomeParentsLog(l);
+      if (!includeNonCooking && (eatingOut || readyMade || homeParents)) return;
       const items = splitItems(l.menu);
       items.forEach(item => {
         if (!item || EXCLUDE_MENU_WORDS.has(item)) return;
@@ -1188,7 +1200,7 @@
         const prev = map.get(key);
         const tags = String(l.tags || '').trim();
         if (!prev) {
-          map.set(key, { name: item, tags: tags, count: 1, lastDate: l.date, isEatingOut: eatingOut, isReadyMade: readyMade });
+          map.set(key, { name: item, tags: tags, count: 1, lastDate: l.date, isEatingOut: eatingOut, isReadyMade: readyMade, isHomeParents: homeParents });
         } else {
           prev.name = item;
           if (tags) prev.tags = tags;
@@ -1196,6 +1208,7 @@
           prev.lastDate = l.date;
           prev.isEatingOut = eatingOut;
           prev.isReadyMade = readyMade;
+          prev.isHomeParents = homeParents;
         }
       });
     });
@@ -1562,8 +1575,8 @@
         .slice(0, 6);
 
       pastHits.forEach(p => {
-        const sType = p.isEatingOut ? 'out' : (p.isReadyMade ? 'ready' : 'log');
-        const prefix = p.isEatingOut ? '外食・' : (p.isReadyMade ? '既製品・' : '');
+        const sType = p.isEatingOut ? 'out' : (p.isReadyMade ? 'ready' : (p.isHomeParents ? 'home' : 'log'));
+        const prefix = p.isEatingOut ? '外食・' : (p.isReadyMade ? '既製品・' : (p.isHomeParents ? '実家・' : ''));
         suggestions.push({
           type: sType,
           name: p.name,
@@ -1576,7 +1589,7 @@
       const top = suggestions.slice(0, 8);
       if (top.length) {
         listEl.innerHTML = top.map((s, idx) => {
-          const ico = s.type === 'recipe' ? '🍳' : (s.type === 'out' ? '🍽️' : (s.type === 'ready' ? '🛍️' : '📝'));
+          const ico = s.type === 'recipe' ? '🍳' : (s.type === 'out' ? '🍽️' : (s.type === 'ready' ? '🛍️' : (s.type === 'home' ? '🏠' : '📝')));
           return `<div class="suggest-item" onmousedown="event.preventDefault(); selectMenuSuggestion(${idx})">
             <div style="min-width:0; flex:1;">
               <div class="suggest-main">${ico} ${esc(s.name)}</div>
