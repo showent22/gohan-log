@@ -82,32 +82,22 @@
 
     /* Suggest Dropdown */
     .suggest-wrap { position: relative; }
-    .suggest-box {
-      position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 45;
+    .suggest-list {
+      position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 40;
       background: #fff; border: 1px solid var(--border); border-radius: 12px;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.12); max-height: 230px; overflow-y: auto;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.10); max-height: 240px; overflow-y: auto;
       display: none;
     }
-    .suggest-box.open { display: block; }
+    .suggest-list.open { display: block; }
     .suggest-item {
-      padding: 9px 12px; border-bottom: 1px solid #f3f4f6; cursor: pointer;
+      padding: 10px 12px; border-bottom: 1px solid var(--border); cursor: pointer;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      font-size: 14px;
     }
     .suggest-item:last-child { border-bottom: none; }
     .suggest-item:active, .suggest-item:hover { background: var(--primary-soft); }
-    .suggest-sub { font-size: 11px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
-
-    /* Mode Switch (2-col segmented) */
-    .mode-switch {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-      background: var(--bg); padding: 4px; border-radius: 12px; margin-bottom: 10px;
-    }
-    .mode-btn {
-      padding: 8px 6px; border: none; border-radius: 9px; background: transparent;
-      font-size: 13px; font-weight: 700; color: var(--sub); cursor: pointer;
-    }
-    .mode-btn.active { background: #fff; color: var(--primary-dark); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .suggest-main { font-size: 14px; font-weight: 600; color: var(--text); }
+    .suggest-sub { font-size: 11px; color: var(--sub); margin-top: 2px; }
+    .suggest-tags { font-size: 11px; color: var(--primary-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 42%; }
 
     /* Date Row */
     .date-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
@@ -178,6 +168,9 @@
       margin-bottom: 8px; background: #fff; cursor: pointer;
     }
     .recipe-card:active { background: #f9fafb; }
+    .recipe-card.unregistered {
+      border-style: dashed; background: #fcfcfd;
+    }
     .recipe-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .recipe-name { font-size: 16px; font-weight: 700; }
     .badge {
@@ -187,7 +180,10 @@
     .badge-ver { background: var(--blue-soft); color: #1d4ed8; }
     .badge-star { background: var(--accent-soft); color: #b45309; }
     .badge-remake { background: var(--purple-soft); color: var(--purple); }
-    .badge-logonly { background: #f3f4f6; color: #4b5563; }
+    .section-divider {
+      font-size: 12px; font-weight: 700; color: var(--sub);
+      margin: 14px 2px 8px; display: flex; align-items: center; justify-content: space-between;
+    }
 
     /* Seasoning Row */
     .ing-row {
@@ -261,6 +257,93 @@
       opacity: 0; pointer-events: none; transition: opacity 0.2s; white-space: nowrap;
     }
     #toast.show { opacity: 1; }
+
+    /* === UI Animations (Micro-interactions) === */
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes popCheck {
+      0%   { transform: scale(0.75); }
+      60%  { transform: scale(1.16); }
+      100% { transform: scale(1); }
+    }
+
+    .tab-pane.active {
+      animation: fadeSlideIn 0.22s ease-out;
+    }
+
+    .btn, .chip, .seg-btn, .date-nav, .header-btn, .nav-item {
+      transition: transform 0.12s ease, background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, opacity 0.15s ease;
+    }
+    .btn:active, .chip:active, .seg-btn:active, .date-nav:active, .header-btn:active, .nav-item:active {
+      transform: scale(0.95);
+    }
+
+    .recipe-card, .history-item {
+      transition: transform 0.14s ease, background-color 0.14s ease;
+    }
+    .recipe-card:active {
+      transform: scale(0.985);
+    }
+
+    .suggest-list.open {
+      animation: fadeSlideIn 0.15s ease-out;
+    }
+
+    /* Modal Slide-Up & Fade */
+    .modal-bg {
+      display: flex;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+    }
+    .modal-bg.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    .modal-sheet {
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .modal-bg.open .modal-sheet {
+      transform: translateY(0);
+    }
+
+    /* Shopping Check Pop */
+    .shop-check {
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.18s ease;
+    }
+    .shop-check.done {
+      animation: popCheck 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .shop-name {
+      transition: color 0.2s ease, opacity 0.2s ease;
+    }
+
+    /* Gacha Shuffle Fade */
+    .gacha-anim {
+      animation: fadeSlideIn 0.25s ease-out;
+    }
+
+    /* Toast Slide-Up */
+    #toast {
+      transform: translate(-50%, 14px);
+      transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -296,22 +379,20 @@
       <div id="yesterday-bar" class="quick-bar"></div>
 
       <div class="form-group suggest-wrap">
-        <input type="text" id="log-menu" autocomplete="off"
-          placeholder="食べたものを入力（例：唐揚げ、味噌汁）"
-          oninput="onMenuInput()" onfocus="showMenuSuggest()">
-        <div class="suggest-box" id="menu-suggest-box"></div>
+        <input type="text" id="log-menu" autocomplete="off" placeholder="食べたものを入力（例：唐揚げ、からあげ、味噌汁）" oninput="onMenuInput()" onfocus="onMenuInput()">
+        <div class="suggest-list" id="menu-suggest-list"></div>
       </div>
 
       <div class="chips" id="frequent-chips"></div>
 
       <div class="form-group" style="margin-top:10px;">
-        <label>ハッシュタグ（メニュー選択で自動入力／タップで追加）</label>
-        <input type="text" id="log-tags" placeholder="#和食 #鶏肉 #外食" oninput="onManualTagInput()">
+        <label>ハッシュタグ（タップまたは自由入力）</label>
+        <input type="text" id="log-tags" placeholder="#和食 #鶏肉 #外食">
         <div class="chips" id="tag-chips"></div>
       </div>
 
       <div class="form-group">
-        <input type="text" id="log-memo" placeholder="ひとことメモ（任意：入れた具材や店名など）">
+        <input type="text" id="log-memo" placeholder="ひとことメモ（任意：入れた野菜・店名・感想など）">
       </div>
       <input type="hidden" id="log-recipe-id" value="">
 
@@ -357,29 +438,27 @@
     </div>
   </section>
 
-  <!-- ========== 2. レシピ・メニュータブ ========== -->
+  <!-- ========== 2. レシピタブ ========== -->
   <section id="tab-recipes" class="tab-pane">
     <div class="card">
-      <div class="mode-switch">
-        <button class="mode-btn active" id="rec-mode-recipes" onclick="setRecListMode('recipes')">🍳 レシピのみ</button>
-        <button class="mode-btn" id="rec-mode-all" onclick="setRecListMode('all')">📋 自炊メニュー全部</button>
-      </div>
       <div style="display:flex; gap:8px; margin-bottom:8px;">
-        <input type="text" id="rec-search" placeholder="料理名・食材・タグで検索..." oninput="renderRecipes()">
+        <input type="text" id="rec-search" placeholder="料理名・よみ・食材・タグで検索..." oninput="renderRecipes()">
         <button class="btn btn-primary" style="width:auto; white-space:nowrap; padding:0 14px;" onclick="openRecipeEditor('new')">＋新規</button>
       </div>
-      <div id="rec-filters-wrap">
-        <div class="chips" id="rec-cat-filter">
-          <span class="chip active" onclick="setRecFilter('cat','すべて',this)">すべて</span>
-          <span class="chip" onclick="setRecFilter('cat','食事',this)">🍽️ 食事</span>
-          <span class="chip" onclick="setRecFilter('cat','デザート',this)">🍰 デザート</span>
-        </div>
-        <div class="chips" id="rec-eff-filter">
-          <span class="chip active" onclick="setRecFilter('eff','すべて',this)">手間：すべて</span>
-          <span class="chip" onclick="setRecFilter('eff','サクッと',this)">⚡ サクッと</span>
-          <span class="chip" onclick="setRecFilter('eff','ふつう',this)">🍳 ふつう</span>
-          <span class="chip" onclick="setRecFilter('eff','ガッツリ',this)">🍲 ガッツリ</span>
-        </div>
+      <div class="chips" id="rec-view-filter">
+        <span class="chip active" onclick="setRecViewMode('recipes', this)">🍳 レシピのみ</span>
+        <span class="chip" onclick="setRecViewMode('all', this)">📋 自炊メニュー全部</span>
+      </div>
+      <div class="chips" id="rec-cat-filter">
+        <span class="chip active" onclick="setRecFilter('cat','すべて',this)">すべて</span>
+        <span class="chip" onclick="setRecFilter('cat','食事',this)">🍽️ 食事</span>
+        <span class="chip" onclick="setRecFilter('cat','デザート',this)">🍰 デザート</span>
+      </div>
+      <div class="chips" id="rec-eff-filter">
+        <span class="chip active" onclick="setRecFilter('eff','すべて',this)">手間：すべて</span>
+        <span class="chip" onclick="setRecFilter('eff','サクッと',this)">⚡ サクッと</span>
+        <span class="chip" onclick="setRecFilter('eff','ふつう',this)">🍳 ふつう</span>
+        <span class="chip" onclick="setRecFilter('eff','ガッツリ',this)">🍲 ガッツリ</span>
       </div>
     </div>
     <div id="recipe-list"></div>
@@ -393,13 +472,10 @@
         <span style="font-size:11px; font-weight:normal;">タップでON/OFF</span>
       </div>
       <div class="chips" id="combo-ingredients"></div>
-      <div class="suggest-wrap" style="display:flex; gap:6px; margin-top:8px;">
-        <div style="flex:1; position:relative;">
-          <input type="text" id="combo-add-ing" autocomplete="off"
-            placeholder="手元の食材を追加（例：キャベツ）"
-            oninput="showIngSuggest('combo-add-ing','combo-ing-suggest',false)"
-            onfocus="showIngSuggest('combo-add-ing','combo-ing-suggest',false)">
-          <div class="suggest-box" id="combo-ing-suggest"></div>
+      <div style="display:flex; gap:6px; margin-top:8px;">
+        <div class="suggest-wrap" style="flex:1;">
+          <input type="text" id="combo-add-ing" autocomplete="off" placeholder="手元の食材を追加（例：キャベツ）" oninput="showIngSuggest('combo-add-ing', 'combo-ing-suggest', false)" onfocus="showIngSuggest('combo-add-ing', 'combo-ing-suggest', false)">
+          <div class="suggest-list" id="combo-ing-suggest"></div>
         </div>
         <button class="btn btn-outline" style="white-space:nowrap;" onclick="addManualIngredient()">追加</button>
       </div>
@@ -461,7 +537,7 @@
   <button class="nav-item" onclick="switchTab('shop', this)"><span class="ico">🛒</span>買い物</button>
 </nav>
 
-<!-- レシピ・メニュー詳細モーダル -->
+<!-- レシピ詳細モーダル -->
 <div class="modal-bg" id="modal-detail" onclick="if(event.target===this) closeModal('modal-detail')">
   <div class="modal-sheet" id="modal-detail-body"></div>
 </div>
@@ -481,6 +557,10 @@
     <div class="form-group">
       <label>料理名 *</label>
       <input type="text" id="ed-name" placeholder="例：唐揚げ">
+    </div>
+    <div class="form-group">
+      <label>よみ・別名（カンマ区切り・任意：ひらがな検索や表記揺れ吸収用）</label>
+      <input type="text" id="ed-aliases" placeholder="例：からあげ, 鶏の唐揚げ, とりのからあげ">
     </div>
     <div class="row-2">
       <div class="form-group">
@@ -511,27 +591,21 @@
       <input type="url" id="ed-sourceUrl" placeholder="https://...">
     </div>
     <div class="form-group">
-      <label>ベースハッシュタグ（スペース区切り・具材変動分は記録時に追加）</label>
-      <input type="text" id="ed-tags" placeholder="#洋食 #麺類">
+      <label>ハッシュタグ（スペース区切り・変わらないベースタグ推奨）</label>
+      <input type="text" id="ed-tags" placeholder="#和食 #鶏肉 #揚げ物">
     </div>
     <div class="form-group suggest-wrap">
-      <label>必須食材（買い足し判定＆余り自動抽出の対象・カンマ区切り）</label>
-      <input type="text" id="ed-mainIng" autocomplete="off"
-        placeholder="例：玉ねぎ, ウインナー"
-        oninput="showIngSuggest('ed-mainIng','ed-mainIng-suggest',true)"
-        onfocus="showIngSuggest('ed-mainIng','ed-mainIng-suggest',true)">
-      <div class="suggest-box" id="ed-mainIng-suggest"></div>
+      <label>必須食材（カンマ区切り・コンボの買い足し対象）</label>
+      <input type="text" id="ed-mainIng" autocomplete="off" placeholder="例：鶏もも肉, 玉ねぎ" oninput="showIngSuggest('ed-mainIng', 'ed-mainIng-suggest', true)" onfocus="showIngSuggest('ed-mainIng', 'ed-mainIng-suggest', true)">
+      <div class="suggest-list" id="ed-mainIng-suggest"></div>
     </div>
     <div class="form-group suggest-wrap">
-      <label>任意・アレンジ食材（冷蔵庫にあればコンボ一致・買い足し不要）</label>
-      <input type="text" id="ed-optIng" autocomplete="off"
-        placeholder="例：ピーマン, キノコ, ベーコン"
-        oninput="showIngSuggest('ed-optIng','ed-optIng-suggest',true)"
-        onfocus="showIngSuggest('ed-optIng','ed-optIng-suggest',true)">
-      <div class="suggest-box" id="ed-optIng-suggest"></div>
+      <label>任意・アレンジ食材（カンマ区切り・買い足し不要／余り消費に反応）</label>
+      <input type="text" id="ed-optIng" autocomplete="off" placeholder="例：キャベツ, ピーマン, キノコ" oninput="showIngSuggest('ed-optIng', 'ed-optIng-suggest', true)" onfocus="showIngSuggest('ed-optIng', 'ed-optIng-suggest', true)">
+      <div class="suggest-list" id="ed-optIng-suggest"></div>
     </div>
     <div class="form-group">
-      <label>リメイク元の料理名（本体が手元にある時だけコンボ表示）</label>
+      <label>リメイク元の料理名（リメイクレシピの場合のみ）</label>
       <input type="text" id="ed-remakeFrom" placeholder="例：唐揚げ">
     </div>
     <div class="form-group">
@@ -620,24 +694,21 @@
 
 <script>
   let DB = { logs: [], recipes: [], shopping: [] };
-  let MENU_CATALOG = [];      // 登録レシピ + 過去自炊メニュー + 外食（サジェスト用）
-  let INGREDIENT_POOL = [];   // 過去に使用した全食材リスト（食材サジェスト用）
-
   let currentMealTime = '晩';
-  let recListMode = 'recipes'; // 'recipes' | 'all'
-  let recFilter = { cat: 'すべて', eff: 'すべて' };
+  let recFilter = { cat: 'すべて', eff: 'すべて', view: 'recipes' };
   let histState = { mealTime: '', limit: 30 };
   let comboState = { activeSet: new Set(), allPool: [], includeDessert: false, quickOnly: false };
+  let autoAppliedTags = [];
 
-  // 自動入力されたハッシュタグを記憶（メニュー変更・消去時に自動クリアするため）
-  let autoAddedTags = new Set();
-
-  const IGNORED_MENUS = new Set(['なし', '飲み会', '外食', '忘年会', '新年会', '歓送迎会', '打ち上げ']);
+  const EXCLUDE_MENU_WORDS = new Set(['なし', '飲み会', 'のみかい', '外食', '弁当', 'おにぎり']);
 
   // --- Utilities ---
   function todayStr() {
     const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
   }
   function shiftDateStr(baseStr, deltaDays) {
     const [y, m, d] = baseStr.split('-').map(Number);
@@ -653,15 +724,6 @@
   function esc(s) {
     return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
-  // 表記揺れ対策：カタカナ→ひらがな正規化＆小文字化
-  function normKana(str) {
-    return String(str || '')
-      .trim()
-      .replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60))
-      .replace(/[Ａ-Ｚａ-ｚ０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
-      .replace(/[\s　]+/g, '')
-      .toLowerCase();
-  }
   function showLoading(on) { document.getElementById('loading').style.display = on ? 'flex' : 'none'; }
   function toast(msg) {
     const el = document.getElementById('toast');
@@ -671,11 +733,19 @@
   function splitItems(str) {
     return String(str || '').split(/[,、，]/).map(s => s.trim()).filter(Boolean);
   }
+  // カタカナ→ひらがな、全角英数→半角、小文字化
+  function normKana(str) {
+    return String(str || '')
+      .trim()
+      .replace(/[Ａ-Ｚａ-ｚ０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0))
+      .replace(/[\u30a1-\u30f6]/g, s => String.fromCharCode(s.charCodeAt(0) - 0x60))
+      .toLowerCase();
+  }
   function isEatingOutLog(log) {
     const tags = String(log.tags || '').split(/\s+/);
     if (tags.includes('#外食')) return true;
-    const m = String(log.menu || '').trim();
-    if (IGNORED_MENUS.has(m)) return true;
+    const menu = String(log.menu || '').trim();
+    if (menu === '飲み会' || menu === 'なし') return true;
     return false;
   }
   function effortBadge(eff) {
@@ -684,10 +754,10 @@
     return '🍳ふつう';
   }
 
-  // 外側クリックでサジェストを閉じる
+  // Close suggest dropdowns on outside click
   document.addEventListener('click', (e) => {
     if (!e.target.closest('.suggest-wrap')) {
-      document.querySelectorAll('.suggest-box').forEach(b => b.classList.remove('open'));
+      document.querySelectorAll('.suggest-list.open').forEach(el => el.classList.remove('open'));
     }
   });
 
@@ -730,85 +800,6 @@
     return json.data;
   }
 
-  // --- Catalog & Ingredient Dictionary Builder (仕様②・④) ---
-  function rebuildDictionaries() {
-    const map = new Map(); // key = normKana(name)
-
-    // 1. 登録レシピ（決定版）を優先登録
-    const groups = {};
-    DB.recipes.forEach(r => {
-      const pid = r.parentId || r.id;
-      if (!groups[pid]) groups[pid] = [];
-      groups[pid].push(r);
-    });
-    Object.values(groups).forEach(list => {
-      const r = list.find(x => x.isPrimary) || list[list.length - 1];
-      const key = normKana(r.name);
-      if (!key) return;
-      map.set(key, {
-        name: r.name,
-        norm: key,
-        isRecipe: true,
-        isEatingOut: false,
-        recipeId: r.id,
-        tags: r.tags || '',
-        count: 0,
-        lastDate: ''
-      });
-    });
-
-    // 2. 過去ログを時系列順（古い→新しい）で走査し、未レシピ化メニューを自動組み込み
-    const sortedLogs = [...DB.logs].sort((a, b) => (a.date || '').localeCompare(b.date || '') || a.rowIndex - b.rowIndex);
-    sortedLogs.forEach(l => {
-      const eatingOut = isEatingOutLog(l);
-      const items = splitItems(l.menu);
-      items.forEach(item => {
-        if (!item || IGNORED_MENUS.has(item)) return;
-        const key = normKana(item);
-        if (!key) return;
-        if (map.has(key)) {
-          const entry = map.get(key);
-          entry.count += 1;
-          if (l.date >= entry.lastDate) {
-            entry.lastDate = l.date;
-            // 未レシピ化メニューの場合は最新タグを更新
-            if (!entry.isRecipe && l.tags) entry.tags = l.tags;
-            if (!entry.isRecipe && !eatingOut) entry.isEatingOut = false;
-          }
-        } else {
-          map.set(key, {
-            name: item,
-            norm: key,
-            isRecipe: false,
-            isEatingOut: eatingOut,
-            recipeId: '',
-            tags: l.tags || '',
-            count: 1,
-            lastDate: l.date || ''
-          });
-        }
-      });
-    });
-
-    // 並び順：登録レシピ優先 ＞ 自炊メニュー ＞ 外食 ＞ 使用回数降順
-    MENU_CATALOG = Array.from(map.values()).sort((a, b) => {
-      if (a.isRecipe !== b.isRecipe) return a.isRecipe ? -1 : 1;
-      if (a.isEatingOut !== b.isEatingOut) return a.isEatingOut ? 1 : -1;
-      return b.count - a.count || (b.lastDate || '').localeCompare(a.lastDate || '');
-    });
-
-    // 食材辞典（必須食材＋任意食材＋現在のコンボプール）
-    const ingCounts = {};
-    DB.recipes.forEach(r => {
-      [...splitItems(r.mainIngredients), ...splitItems(r.optionalIngredients)].forEach(i => {
-        ingCounts[i] = (ingCounts[i] || 0) + 1;
-      });
-    });
-    INGREDIENT_POOL = Object.entries(ingCounts)
-      .sort((a, b) => b[1] - a[1])
-      .map(x => x[0]);
-  }
-
   // --- Init ---
   window.onload = function() {
     document.getElementById('log-date').value = todayStr();
@@ -822,7 +813,6 @@
       const data = await apiCall('getInitialData');
       if (!data) return;
       DB = data;
-      rebuildDictionaries();
       initComboPool();
       renderAll();
       showLoading(false);
@@ -846,6 +836,99 @@
     document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
     window.scrollTo(0, 0);
+  }
+
+  // --- Shared Dictionaries (Recipes, Past Menus, Ingredients) ---
+  function getPrimaryRecipes() {
+    const groups = {};
+    DB.recipes.forEach(r => {
+      const pid = r.parentId || r.id;
+      if (!groups[pid]) groups[pid] = [];
+      groups[pid].push(r);
+    });
+    return Object.values(groups).map(list => list.find(x => x.isPrimary) || list[list.length - 1]);
+  }
+
+  // 過去ログから「メニュー名 → { name, tags, count, lastDate, isEatingOut }」を構築
+  function buildPastMenuMap(includeEatingOut = true) {
+    const map = new Map(); // normName -> obj
+    // 日付昇順で走査して最新タグを上書き
+    const sorted = [...DB.logs].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.rowIndex - b.rowIndex));
+    sorted.forEach(l => {
+      const eatingOut = isEatingOutLog(l);
+      if (!includeEatingOut && eatingOut) return;
+      const items = splitItems(l.menu);
+      items.forEach(item => {
+        if (!item || EXCLUDE_MENU_WORDS.has(item)) return;
+        const key = normKana(item);
+        const prev = map.get(key);
+        const tags = String(l.tags || '').trim();
+        if (!prev) {
+          map.set(key, { name: item, tags: tags, count: 1, lastDate: l.date, isEatingOut: eatingOut });
+        } else {
+          prev.name = item; // 最新表記を採用
+          if (tags) prev.tags = tags;
+          prev.count += 1;
+          prev.lastDate = l.date;
+          prev.isEatingOut = eatingOut;
+        }
+      });
+    });
+    return map;
+  }
+
+  // 過去レシピで使われた全食材（必須＋任意）を収集
+  function getAllKnownIngredients() {
+    const map = new Map(); // norm -> { name, count }
+    DB.recipes.forEach(r => {
+      [...splitItems(r.mainIngredients), ...splitItems(r.optionalIngredients)].forEach(ing => {
+        const key = normKana(ing);
+        if (!key) return;
+        const prev = map.get(key);
+        if (!prev) map.set(key, { name: ing, count: 1 });
+        else prev.count += 1;
+      });
+    });
+    return Array.from(map.values()).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'ja'));
+  }
+
+  // 食材サジェスト表示（multi=true ならカンマ区切りの末尾トークンを補完）
+  function showIngSuggest(inputId, listId, multi) {
+    const inputEl = document.getElementById(inputId);
+    const listEl = document.getElementById(listId);
+    const raw = inputEl.value || '';
+    let token = raw;
+    if (multi) {
+      const parts = raw.split(/[,、，]/);
+      token = parts[parts.length - 1];
+    }
+    const q = normKana(token);
+    if (!q) { listEl.classList.remove('open'); return; }
+
+    const allIngs = getAllKnownIngredients();
+    const hits = allIngs.filter(x => normKana(x.name).includes(q) && normKana(x.name) !== q).slice(0, 8);
+    if (!hits.length) { listEl.classList.remove('open'); return; }
+
+    listEl.innerHTML = hits.map(x => `
+      <div class="suggest-item" onmousedown="event.preventDefault(); applyIngSuggest('${inputId}', '${listId}', '${esc(x.name)}', ${multi})">
+        <span class="suggest-main">🥬 ${esc(x.name)}</span>
+        <span class="suggest-sub">${x.count}レシピ</span>
+      </div>
+    `).join('');
+    listEl.classList.add('open');
+  }
+
+  function applyIngSuggest(inputId, listId, selectedName, multi) {
+    const inputEl = document.getElementById(inputId);
+    if (multi) {
+      const parts = (inputEl.value || '').split(/[,、，]/);
+      parts[parts.length - 1] = selectedName;
+      inputEl.value = parts.map(p => p.trim()).filter(Boolean).join(', ') + ', ';
+    } else {
+      inputEl.value = selectedName;
+    }
+    document.getElementById(listId).classList.remove('open');
+    inputEl.focus();
   }
 
   // ========== 1. LOG TAB ==========
@@ -875,12 +958,12 @@
   function renderYesterdayBar() {
     const targetDate = document.getElementById('log-date').value || todayStr();
     const yest = shiftDateStr(targetDate, -1);
-    const yestDinners = DB.logs.filter(l => l.date === yest && l.mealTime === '晩' && !isEatingOutLog(l));
+    const yestDinners = DB.logs.filter(l => l.date === yest && l.mealTime === '晩' && !isEatingOutLog(l) && l.menu !== 'なし');
     const bar = document.getElementById('yesterday-bar');
     if (!yestDinners.length) { bar.innerHTML = ''; return; }
     const last = yestDinners[yestDinners.length - 1];
     let html = `<button class="btn btn-soft btn-sm" onclick="copyYesterday('${esc(last.menu)}','${esc(last.tags)}','${esc(last.recipeId)}')">↩ 昨日の晩(${esc(last.menu)})をコピー</button>`;
-    const remakes = DB.recipes.filter(r => r.isPrimary && r.remakeFrom && normKana(last.menu).includes(normKana(r.remakeFrom)));
+    const remakes = getPrimaryRecipes().filter(r => r.remakeFrom && normKana(last.menu).includes(normKana(r.remakeFrom)));
     remakes.forEach(r => {
       html += `<button class="btn btn-sm chip remake" onclick="copyYesterday('${esc(r.name)}','${esc(r.tags)}','${esc(r.id)}')">🔄 ${esc(r.name)}にリメイク</button>`;
     });
@@ -889,22 +972,21 @@
 
   function copyYesterday(menu, tags, recipeId) {
     document.getElementById('log-menu').value = menu;
-    document.getElementById('log-recipe-id').value = recipeId;
-    applyAutoTagsFromMenu(tags ? tags.split(/\s+/).filter(Boolean) : []);
+    applyAutoTags(tags, recipeId);
+    document.getElementById('menu-suggest-list').classList.remove('open');
     toast('入力欄にセットしました');
   }
 
   function renderFrequentChips() {
     const counts = {};
     DB.logs.forEach(l => {
-      if (isEatingOutLog(l)) return;
       splitItems(l.menu).forEach(item => {
-        if (item.length <= 15 && !IGNORED_MENUS.has(item)) counts[item] = (counts[item] || 0) + 1;
+        if (item.length <= 15) counts[item] = (counts[item] || 0) + 1;
       });
     });
     const defaults = ['パン', '味噌汁', 'なし', '飲み会', '卵かけごはん'];
     const sorted = Object.entries(counts).sort((a,b) => b[1]-a[1]).map(x => x[0]);
-    const merged = Array.from(new Set([...sorted.slice(0, 7), ...defaults])).slice(0, 10);
+    const merged = Array.from(new Set([...sorted.slice(0, 8), ...defaults])).slice(0, 10);
     document.getElementById('frequent-chips').innerHTML = merged.map(m =>
       `<span class="chip" onclick="appendMenu('${esc(m)}')">＋${esc(m)}</span>`
     ).join('');
@@ -914,140 +996,164 @@
     const el = document.getElementById('log-menu');
     el.value = el.value.trim() ? (el.value.trim() + '、' + text) : text;
     onMenuInput();
+    document.getElementById('menu-suggest-list').classList.remove('open');
   }
 
-  // --- 仕様②・③：メニュー入力サジェスト＆自動ハッシュタグの自動クリア ---
-  function getMenuInputParts(val) {
-    const parts = val.split(/[、,，]/);
-    const lastRaw = parts[parts.length - 1];
-    const prefix = parts.slice(0, -1).map(s => s.trim()).filter(Boolean);
-    return { prefix, lastTerm: lastRaw.trim() };
-  }
-
-  function applyAutoTagsFromMenu(newAutoTagsList) {
+  // 自動タグ管理：前回の自動タグだけを消し、手動タグを残しつつ新しい自動タグを付与
+  function applyAutoTags(newTagsStr, newRecipeId) {
     const tagEl = document.getElementById('log-tags');
-    const currentTags = tagEl.value.trim().split(/\s+/).filter(Boolean);
-    // 手動で追加したタグだけ残す（以前の自動タグは除去）
-    const manualTags = currentTags.filter(t => !autoAddedTags.has(t));
-    const manualSet = new Set(manualTags);
-
-    autoAddedTags.clear();
-    const toAdd = [];
-    newAutoTagsList.forEach(t => {
-      if (t && !manualSet.has(t) && !autoAddedTags.has(t)) {
-        autoAddedTags.add(t);
-        toAdd.push(t);
-      }
-    });
-    tagEl.value = [...manualTags, ...toAdd].join(' ');
+    const currentParts = tagEl.value.trim().split(/\s+/).filter(Boolean);
+    const manualParts = currentParts.filter(t => !autoAppliedTags.includes(t));
+    const incoming = String(newTagsStr || '').trim().split(/\s+/).filter(Boolean);
+    const newlyAuto = incoming.filter(t => !manualParts.includes(t));
+    const merged = [...manualParts, ...newlyAuto];
+    tagEl.value = merged.join(' ');
+    autoAppliedTags = newlyAuto;
+    document.getElementById('log-recipe-id').value = newRecipeId || '';
   }
 
-  function onManualTagInput() {
-    // 手動編集された際、消された自動タグを autoAddedTags から外す
-    const currentSet = new Set(document.getElementById('log-tags').value.trim().split(/\s+/).filter(Boolean));
-    for (const t of Array.from(autoAddedTags)) {
-      if (!currentSet.has(t)) autoAddedTags.delete(t);
-    }
+  function clearAutoTags() {
+    if (!autoAppliedTags.length && !document.getElementById('log-recipe-id').value) return;
+    const tagEl = document.getElementById('log-tags');
+    const currentParts = tagEl.value.trim().split(/\s+/).filter(Boolean);
+    const manualParts = currentParts.filter(t => !autoAppliedTags.includes(t));
+    tagEl.value = manualParts.join(' ');
+    autoAppliedTags = [];
+    document.getElementById('log-recipe-id').value = '';
   }
 
-  function syncAutoTagsForCurrentMenu() {
-    const val = document.getElementById('log-menu').value.trim();
-    if (!val) {
-      document.getElementById('log-recipe-id').value = '';
-      applyAutoTagsFromMenu([]);
-      return;
+  // レシピ一致判定（料理名 or よみ・別名に完全一致）
+  function findExactRecipe(itemName) {
+    const q = normKana(itemName);
+    if (!q) return null;
+    const primaries = getPrimaryRecipes();
+    for (const r of primaries) {
+      if (normKana(r.name) === q) return r;
+      const aliasList = splitItems(r.aliases);
+      if (aliasList.some(a => normKana(a) === q)) return r;
     }
-    const items = splitItems(val);
-    let matchedRecipeId = '';
-    const autoTags = [];
-    items.forEach(it => {
-      const n = normKana(it);
-      const hit = MENU_CATALOG.find(c => c.norm === n);
-      if (hit) {
-        if (hit.isRecipe && !matchedRecipeId) matchedRecipeId = hit.recipeId;
-        if (hit.tags) {
-          hit.tags.split(/\s+/).filter(Boolean).forEach(t => autoTags.push(t));
-        }
-      } else if (it === '飲み会') {
-        autoTags.push('#外食');
-      }
-    });
-    document.getElementById('log-recipe-id').value = matchedRecipeId;
-    applyAutoTagsFromMenu(autoTags);
+    return null;
   }
 
   function onMenuInput() {
-    syncAutoTagsForCurrentMenu();
-    showMenuSuggest();
-  }
+    const raw = document.getElementById('log-menu').value;
+    const trimmed = raw.trim();
+    const listEl = document.getElementById('menu-suggest-list');
 
-  function showMenuSuggest() {
-    const val = document.getElementById('log-menu').value;
-    const box = document.getElementById('menu-suggest-box');
-    const { lastTerm } = getMenuInputParts(val);
-    const q = normKana(lastTerm);
-    if (!q) {
-      box.classList.remove('open');
+    if (!trimmed) {
+      clearAutoTags();
+      listEl.classList.remove('open');
       return;
     }
-    const hits = MENU_CATALOG.filter(c =>
-      c.norm.includes(q) || normKana(c.tags).includes(q)
-    ).slice(0, 8);
 
-    if (!hits.length) {
-      box.classList.remove('open');
-      return;
-    }
-    box.innerHTML = hits.map(c => {
-      const icon = c.isRecipe ? '🍳' : (c.isEatingOut ? '🍽️' : '📝');
-      return `<div class="suggest-item" onmousedown="event.preventDefault(); selectMenuSuggest('${esc(c.name)}')">
-        <span>${icon} <strong>${esc(c.name)}</strong></span>
-        <span class="suggest-sub">${esc(c.tags || (c.isEatingOut ? '外食' : c.count + '回'))}</span>
-      </div>`;
-    }).join('');
-    box.classList.add('open');
-  }
+    // 1. サジェスト候補の構築（末尾の品名トークンに対して検索）
+    const tokens = raw.split(/[、,，]/);
+    const lastToken = tokens[tokens.length - 1].trim();
+    const q = normKana(lastToken);
 
-  function selectMenuSuggest(name) {
-    const el = document.getElementById('log-menu');
-    const { prefix } = getMenuInputParts(el.value);
-    el.value = [...prefix, name].join('、');
-    document.getElementById('menu-suggest-box').classList.remove('open');
-    syncAutoTagsForCurrentMenu();
-  }
+    const primaries = getPrimaryRecipes();
+    const pastMap = buildPastMenuMap(true);
 
-  // 食材サジェスト（コンボ食材追加・レシピ必須/任意食材 共通）
-  function showIngSuggest(inputId, boxId, isCommaList) {
-    const el = document.getElementById(inputId);
-    const box = document.getElementById(boxId);
-    const raw = el.value;
-    const term = isCommaList ? raw.split(/[,、，]/).pop().trim() : raw.trim();
-    const q = normKana(term);
-    if (!q) { box.classList.remove('open'); return; }
+    if (q) {
+      const suggestions = [];
+      const seenNorm = new Set();
 
-    const allIngs = Array.from(new Set([...INGREDIENT_POOL, ...comboState.allPool]));
-    const hits = allIngs.filter(i => normKana(i).includes(q) && normKana(i) !== q).slice(0, 8);
-    if (!hits.length) { box.classList.remove('open'); return; }
+      // レシピ優先（料理名 + よみ・別名）
+      primaries.forEach(r => {
+        const nameNorm = normKana(r.name);
+        const aliasList = splitItems(r.aliases);
+        let matchedAlias = '';
+        let hit = nameNorm.includes(q);
+        if (!hit) {
+          const foundAlias = aliasList.find(a => normKana(a).includes(q));
+          if (foundAlias) { hit = true; matchedAlias = foundAlias; }
+        }
+        if (hit) {
+          suggestions.push({
+            type: 'recipe',
+            name: r.name,
+            tags: r.tags || (r.category === 'デザート' ? '#デザート' : ''),
+            recipeId: r.id,
+            sub: matchedAlias ? `よみ一致: ${matchedAlias}` : `${effortBadge(r.effort)} / ${r.version}`
+          });
+          seenNorm.add(nameNorm);
+        }
+      });
 
-    box.innerHTML = hits.map(ing =>
-      `<div class="suggest-item" onmousedown="event.preventDefault(); selectIngSuggest('${inputId}','${boxId}','${esc(ing)}',${isCommaList})">
-        <span>🥬 ${esc(ing)}</span>
-      </div>`
-    ).join('');
-    box.classList.add('open');
-  }
+      // 過去ログ（レシピ未登録のもの、頻度順）
+      const pastHits = Array.from(pastMap.values())
+        .filter(p => !seenNorm.has(normKana(p.name)) && normKana(p.name).includes(q))
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 6);
 
-  function selectIngSuggest(inputId, boxId, ing, isCommaList) {
-    const el = document.getElementById(inputId);
-    if (isCommaList) {
-      const parts = el.value.split(/[,、，]/);
-      parts.pop();
-      const prefix = parts.map(s => s.trim()).filter(Boolean);
-      el.value = [...prefix, ing].join(', ');
+      pastHits.forEach(p => {
+        suggestions.push({
+          type: p.isEatingOut ? 'out' : 'log',
+          name: p.name,
+          tags: p.tags || '',
+          recipeId: '',
+          sub: `${p.isEatingOut ? '外食・' : ''}過去${p.count}回`
+        });
+      });
+
+      const top = suggestions.slice(0, 8);
+      if (top.length) {
+        listEl.innerHTML = top.map((s, idx) => {
+          const ico = s.type === 'recipe' ? '🍳' : (s.type === 'out' ? '🍽️' : '📝');
+          return `<div class="suggest-item" onmousedown="event.preventDefault(); selectMenuSuggestion(${idx})">
+            <div style="min-width:0; flex:1;">
+              <div class="suggest-main">${ico} ${esc(s.name)}</div>
+              <div class="suggest-sub">${esc(s.sub)}</div>
+            </div>
+            <div class="suggest-tags">${esc(s.tags)}</div>
+          </div>`;
+        }).join('');
+        listEl._items = top;
+        listEl.classList.add('open');
+      } else {
+        listEl.classList.remove('open');
+      }
     } else {
-      el.value = ing;
+      listEl.classList.remove('open');
     }
-    document.getElementById(boxId).classList.remove('open');
+
+    // 2. 自動タグ・レシピIDのリアルタイム照合（複数品入力にも対応）
+    const items = splitItems(trimmed);
+    let collectedTags = [];
+    let matchedRecipeId = '';
+    items.forEach(it => {
+      const rec = findExactRecipe(it);
+      if (rec) {
+        if (!matchedRecipeId) matchedRecipeId = rec.id;
+        const t = rec.tags || (rec.category === 'デザート' ? '#デザート' : '');
+        if (t) collectedTags.push(...t.split(/\s+/).filter(Boolean));
+      } else {
+        const past = pastMap.get(normKana(it));
+        if (past && past.tags) {
+          collectedTags.push(...past.tags.split(/\s+/).filter(Boolean));
+        }
+      }
+    });
+    const uniqueTags = Array.from(new Set(collectedTags)).join(' ');
+    if (uniqueTags || matchedRecipeId) {
+      applyAutoTags(uniqueTags, matchedRecipeId);
+    } else {
+      clearAutoTags();
+    }
+  }
+
+  function selectMenuSuggestion(idx) {
+    const listEl = document.getElementById('menu-suggest-list');
+    const item = listEl._items && listEl._items[idx];
+    if (!item) return;
+    const inputEl = document.getElementById('log-menu');
+    const tokens = (inputEl.value || '').split(/[、,，]/);
+    tokens[tokens.length - 1] = item.name;
+    inputEl.value = tokens.map(t => t.trim()).filter(Boolean).join('、');
+    listEl.classList.remove('open');
+    // 全トークンを再評価して自動タグを反映
+    onMenuInput();
+    listEl.classList.remove('open');
   }
 
   function renderTagChips() {
@@ -1069,11 +1175,9 @@
     const idx = parts.indexOf(tag);
     if (idx >= 0) {
       parts.splice(idx, 1);
-      autoAddedTags.delete(tag);
+      autoAppliedTags = autoAppliedTags.filter(t => t !== tag);
     } else {
       parts.push(tag);
-      // 手動で追加したタグは自動クリア対象にしない
-      autoAddedTags.delete(tag);
     }
     el.value = parts.join(' ');
   }
@@ -1097,8 +1201,7 @@
       document.getElementById('log-tags').value = '';
       document.getElementById('log-memo').value = '';
       document.getElementById('log-recipe-id').value = '';
-      autoAddedTags.clear();
-      rebuildDictionaries();
+      autoAppliedTags = [];
       initComboPool();
       renderAll();
       showLoading(false);
@@ -1111,7 +1214,7 @@
     showLoading(true);
     apiCall('deleteMealLog', { rowIndex }).then(data => {
       if (!data) return;
-      DB = data; rebuildDictionaries(); initComboPool(); renderAll(); showLoading(false); toast('削除しました');
+      DB = data; initComboPool(); renderAll(); showLoading(false); toast('削除しました');
     }).catch(e => { showLoading(false); alert(e.message); });
   }
 
@@ -1314,7 +1417,6 @@
     apiCall('updateMealLog', entry).then(data => {
       if (!data) return;
       DB = data;
-      rebuildDictionaries();
       initComboPool();
       renderAll();
       closeModal('modal-log-editor');
@@ -1331,7 +1433,6 @@
     apiCall('deleteMealLog', { rowIndex }).then(data => {
       if (!data) return;
       DB = data;
-      rebuildDictionaries();
       initComboPool();
       renderAll();
       closeModal('modal-log-editor');
@@ -1340,12 +1441,11 @@
     }).catch(e => { showLoading(false); alert(e.message); });
   }
 
-  // ========== 2. RECIPES & MENU CATALOG TAB (仕様④) ==========
-  function setRecListMode(mode) {
-    recListMode = mode;
-    document.getElementById('rec-mode-recipes').classList.toggle('active', mode === 'recipes');
-    document.getElementById('rec-mode-all').classList.toggle('active', mode === 'all');
-    document.getElementById('rec-filters-wrap').style.display = mode === 'recipes' ? 'block' : 'none';
+  // ========== 2. RECIPES TAB ==========
+  function setRecViewMode(mode, el) {
+    recFilter.view = mode;
+    el.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
     renderRecipes();
   }
 
@@ -1358,48 +1458,6 @@
 
   function renderRecipes() {
     const q = normKana(document.getElementById('rec-search').value || '');
-    const container = document.getElementById('recipe-list');
-
-    if (recListMode === 'all') {
-      // 自炊メニュー全部（#外食は除外）
-      const items = MENU_CATALOG.filter(c => {
-        if (c.isEatingOut) return false;
-        if (q) {
-          const hay = normKana(`${c.name} ${c.tags}`);
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-      if (!items.length) {
-        container.innerHTML = '<div class="card" style="text-align:center; color:var(--sub);">該当する自炊メニューがありません</div>';
-        return;
-      }
-      container.innerHTML = items.slice(0, 100).map(c => {
-        if (c.isRecipe) {
-          return `<div class="recipe-card" onclick="openRecipeDetail('${esc(c.recipeId)}')">
-            <div class="recipe-top">
-              <div class="recipe-name">🍳 ${esc(c.name)}</div>
-              <span class="badge badge-ver">レシピ登録済</span>
-            </div>
-            <div style="font-size:12px; color:var(--sub); margin-top:4px;">
-              記録：${c.count}回 ${c.lastDate ? `(最終: ${esc(c.lastDate)})` : ''}　<span style="color:var(--primary-dark);">${esc(c.tags)}</span>
-            </div>
-          </div>`;
-        }
-        return `<div class="recipe-card" onclick="openUnregisteredMenuDetail('${esc(c.name)}')">
-          <div class="recipe-top">
-            <div class="recipe-name">📝 ${esc(c.name)}</div>
-            <span class="badge badge-logonly">記録のみ (${c.count}回)</span>
-          </div>
-          <div style="font-size:12px; color:var(--sub); margin-top:4px;">
-            最終：${esc(c.lastDate || '—')}　<span style="color:var(--primary-dark);">${esc(c.tags)}</span>
-          </div>
-        </div>`;
-      }).join('');
-      return;
-    }
-
-    // レシピのみ表示モード
     const groups = {};
     DB.recipes.forEach(r => {
       const pid = r.parentId || r.id;
@@ -1411,79 +1469,79 @@
       if (recFilter.cat !== 'すべて' && r.category !== recFilter.cat) return false;
       if (recFilter.eff !== 'すべて' && r.effort !== recFilter.eff) return false;
       if (q) {
-        const hay = normKana(`${r.name} ${r.tags} ${r.mainIngredients} ${r.optionalIngredients} ${r.seasonings}`);
+        const hay = normKana(`${r.name} ${r.aliases} ${r.tags} ${r.mainIngredients} ${r.optionalIngredients} ${r.seasonings}`);
         if (!hay.includes(q)) return false;
       }
       return true;
     });
 
-    if (!filtered.length) {
-      container.innerHTML = '<div class="card" style="text-align:center; color:var(--sub);">該当するレシピがありません</div>';
-      return;
+    let html = '';
+    if (filtered.length) {
+      html += filtered.map(r => {
+        const verCount = (groups[r.parentId || r.id] || []).length;
+        return `<div class="recipe-card" onclick="openRecipeDetail('${esc(r.id)}')">
+          <div class="recipe-top">
+            <div class="recipe-name">${r.category==='デザート'?'🍰 ':''}${esc(r.name)}</div>
+            <span class="badge badge-ver">${esc(r.version)}${verCount>1?' (系譜'+verCount+')':''}</span>
+          </div>
+          <div class="chips" style="margin:6px 0 4px;">
+            <span class="badge">${effortBadge(r.effort)}</span>
+            <span class="badge">${esc(r.sourceType)}</span>
+            ${r.remakeFrom ? `<span class="badge badge-remake">🔄 ${esc(r.remakeFrom)}リメイク</span>` : ''}
+          </div>
+          <div style="font-size:12px; color:var(--sub);">
+            必須：${esc(r.mainIngredients || '未登録')}
+            ${r.optionalIngredients ? ` ／ 任意：${esc(r.optionalIngredients)}` : ''}
+            <span style="color:var(--primary-dark); margin-left:4px;">${esc(r.tags)}</span>
+          </div>
+        </div>`;
+      }).join('');
     }
-    container.innerHTML = filtered.map(r => {
-      const verCount = (groups[r.parentId || r.id] || []).length;
-      return `<div class="recipe-card" onclick="openRecipeDetail('${esc(r.id)}')">
-        <div class="recipe-top">
-          <div class="recipe-name">${r.category==='デザート'?'🍰 ':''}${esc(r.name)}</div>
-          <span class="badge badge-ver">${esc(r.version)}${verCount>1?' (系譜'+verCount+')':''}</span>
-        </div>
-        <div class="chips" style="margin:6px 0 4px;">
-          <span class="badge">${effortBadge(r.effort)}</span>
-          <span class="badge">${esc(r.sourceType)}</span>
-          ${r.remakeFrom ? `<span class="badge badge-remake">🔄 ${esc(r.remakeFrom)}リメイク</span>` : ''}
-        </div>
-        <div style="font-size:12px; color:var(--sub);">
-          必須：${esc(r.mainIngredients || '未登録')}${r.optionalIngredients ? ` ／ 任意：${esc(r.optionalIngredients)}` : ''}
-          <span style="color:var(--primary-dark); margin-left:4px;">${esc(r.tags)}</span>
-        </div>
-      </div>`;
-    }).join('');
+
+    // 自炊メニュー全部モード：未レシピ化メニュー（#外食除外）を追加表示
+    if (recFilter.view === 'all') {
+      const registeredNorms = new Set();
+      primaries.forEach(r => {
+        registeredNorms.add(normKana(r.name));
+        splitItems(r.aliases).forEach(a => registeredNorms.add(normKana(a)));
+      });
+
+      const pastSelfMap = buildPastMenuMap(false); // #外食・なし・飲み会を除外
+      let unregistered = Array.from(pastSelfMap.values()).filter(p => !registeredNorms.has(normKana(p.name)));
+      if (q) {
+        unregistered = unregistered.filter(p => normKana(`${p.name} ${p.tags}`).includes(q));
+      }
+      unregistered.sort((a, b) => b.count - a.count || (a.lastDate < b.lastDate ? 1 : -1));
+
+      if (unregistered.length) {
+        html += `<div class="section-divider"><span>📋 未レシピ化の自炊メニュー（過去ログから自動抽出）</span><span>${unregistered.length}件</span></div>`;
+        html += unregistered.slice(0, 80).map(p => `
+          <div class="recipe-card unregistered" onclick="promoteLogToRecipe('${esc(p.name)}', '${esc(p.tags)}')">
+            <div class="recipe-top">
+              <div class="recipe-name" style="font-size:15px;">📝 ${esc(p.name)}</div>
+              <button class="btn btn-soft btn-sm" onclick="event.stopPropagation(); promoteLogToRecipe('${esc(p.name)}', '${esc(p.tags)}')">＋レシピ化</button>
+            </div>
+            <div style="font-size:12px; color:var(--sub); margin-top:4px;">
+              記録 ${p.count}回（最終: ${esc(p.lastDate)}）
+              <span style="color:var(--primary-dark); margin-left:6px;">${esc(p.tags)}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    const container = document.getElementById('recipe-list');
+    container.innerHTML = html || '<div class="card" style="text-align:center; color:var(--sub);">該当するレシピがありません</div>';
   }
 
-  // 未レシピ化メニューの詳細モーダル（レシピ昇格＆ワンタップ記録）
-  function openUnregisteredMenuDetail(menuName) {
-    const c = MENU_CATALOG.find(x => x.name === menuName && !x.isRecipe);
-    if (!c) return;
-    const html = `
-      <div class="modal-header">
-        <h2>📝 ${esc(c.name)} <span class="badge badge-logonly">記録のみ</span></h2>
-        <button class="del-x" style="font-size:22px;" onclick="closeModal('modal-detail')">×</button>
-      </div>
-      <div style="font-size:13px; color:var(--sub); margin-bottom:12px;">
-        これまでの記録回数：<strong>${c.count}回</strong> ／ 最終記録：${esc(c.lastDate || '—')}
-      </div>
-      ${c.tags ? `<div style="font-size:13px; color:var(--primary-dark); margin-bottom:14px;">記憶されているタグ：${esc(c.tags)}</div>` : ''}
-      <div style="display:flex; flex-direction:column; gap:8px;">
-        <button class="btn btn-primary" onclick="promoteMenuToRecipe('${esc(c.name)}','${esc(c.tags)}')">🍳 このメニューをレシピ化する</button>
-        <button class="btn btn-soft" onclick="logFromUnregistered('${esc(c.name)}','${esc(c.tags)}')">🍽️ 今日食べた！を記録</button>
-      </div>
-    `;
-    document.getElementById('modal-detail-body').innerHTML = html;
-    document.getElementById('modal-detail').classList.add('open');
-  }
-
-  function promoteMenuToRecipe(name, tags) {
+  function promoteLogToRecipe(name, tags) {
     openRecipeEditor('new');
-    document.getElementById('ed-name').value = name;
+    document.getElementById('ed-name').value = name || '';
     document.getElementById('ed-tags').value = tags || '';
-  }
-
-  function logFromUnregistered(name, tags) {
-    const entry = {
-      date: todayStr(),
-      mealTime: defaultMealTimeByClock(),
-      menu: name,
-      recipeId: '',
-      tags: tags || '',
-      memo: ''
-    };
-    showLoading(true);
-    apiCall('addMealLog', entry).then(data => {
-      if (!data) return;
-      DB = data; rebuildDictionaries(); initComboPool(); renderAll(); closeModal('modal-detail'); showLoading(false);
-      toast(`${name}を記録しました！`);
-    }).catch(e => { showLoading(false); alert(e.message); });
+    if (String(tags || '').includes('#デザート')) {
+      document.getElementById('ed-category').value = 'デザート';
+    }
+    toast('料理名とタグを引き継ぎました');
   }
 
   function openRecipeDetail(recipeId) {
@@ -1491,7 +1549,7 @@
     if (!r) return;
     const pid = r.parentId || r.id;
     const versions = DB.recipes.filter(x => (x.parentId || x.id) === pid);
-    const remakes = DB.recipes.filter(x => x.isPrimary && x.remakeFrom && normKana(x.remakeFrom) === normKana(r.name));
+    const remakes = getPrimaryRecipes().filter(x => x.remakeFrom && normKana(x.remakeFrom) === normKana(r.name));
     const ingLines = String(r.seasonings || '').split('\n').map(s => s.trim()).filter(Boolean);
 
     const html = `
@@ -1508,9 +1566,10 @@
         <span class="badge">${esc(r.sourceType)}</span>
         ${r.sourceUrl ? `<a href="${esc(r.sourceUrl)}" target="_blank" class="badge badge-ver" style="text-decoration:none;">🔗 参考元を開く</a>` : ''}
       </div>
+      ${r.aliases ? `<div style="font-size:12px; color:var(--sub); margin-bottom:8px;"><strong>よみ・別名：</strong>${esc(r.aliases)}</div>` : ''}
       ${r.tags ? `<div style="font-size:13px; color:var(--primary-dark); margin-bottom:10px;">${esc(r.tags)}</div>` : ''}
       ${r.mainIngredients ? `<div style="font-size:13px; margin-bottom:6px;"><strong>必須食材：</strong>${esc(r.mainIngredients)}</div>` : ''}
-      ${r.optionalIngredients ? `<div style="font-size:13px; margin-bottom:10px; color:var(--sub);"><strong>任意・アレンジ食材：</strong>${esc(r.optionalIngredients)}</div>` : ''}
+      ${r.optionalIngredients ? `<div style="font-size:13px; margin-bottom:10px; color:var(--sub);"><strong>任意食材：</strong>${esc(r.optionalIngredients)}</div>` : ''}
       ${r.remakeFrom ? `<div style="font-size:13px; margin-bottom:10px;"><strong>🔄 リメイク元：</strong>${esc(r.remakeFrom)}</div>` : ''}
 
       <div style="background:var(--bg); padding:10px 12px; border-radius:12px; margin-bottom:12px;">
@@ -1559,7 +1618,7 @@
     showLoading(true);
     apiCall('addMealLog', entry).then(data => {
       if (!data) return;
-      DB = data; rebuildDictionaries(); initComboPool(); renderAll(); closeModal('modal-detail'); showLoading(false);
+      DB = data; initComboPool(); renderAll(); closeModal('modal-detail'); showLoading(false);
       toast(`${r.name}(${r.version})を記録しました！`);
     }).catch(e => { showLoading(false); alert(e.message); });
   }
@@ -1568,7 +1627,7 @@
     showLoading(true);
     apiCall('setPrimaryRecipe', { recipeId, parentId }).then(data => {
       if (!data) return;
-      DB = data; rebuildDictionaries(); renderAll(); openRecipeDetail(recipeId); showLoading(false); toast('決定版を更新しました');
+      DB = data; renderAll(); openRecipeDetail(recipeId); showLoading(false); toast('決定版を更新しました');
     }).catch(e => { showLoading(false); alert(e.message); });
   }
 
@@ -1583,6 +1642,7 @@
     document.getElementById('ed-id').value = (mode === 'edit' && r) ? r.id : '';
     document.getElementById('ed-parentId').value = r ? (r.parentId || r.id) : '';
     document.getElementById('ed-name').value = r ? r.name : '';
+    document.getElementById('ed-aliases').value = r ? (r.aliases || '') : '';
     document.getElementById('ed-version').value = mode === 'newVersion' && r ? bumpVersion(r.version) : (r ? r.version : 'v1.0');
     document.getElementById('ed-category').value = r ? r.category : '食事';
     document.getElementById('ed-effort').value = r ? r.effort : 'ふつう';
@@ -1613,14 +1673,15 @@
       id: document.getElementById('ed-id').value,
       parentId: document.getElementById('ed-parentId').value,
       name: name,
+      aliases: document.getElementById('ed-aliases').value.trim(),
       version: document.getElementById('ed-version').value.trim() || 'v1.0',
       category: document.getElementById('ed-category').value,
       effort: document.getElementById('ed-effort').value,
       sourceType: document.getElementById('ed-sourceType').value,
       sourceUrl: document.getElementById('ed-sourceUrl').value.trim(),
       tags: document.getElementById('ed-tags').value.trim(),
-      mainIngredients: document.getElementById('ed-mainIng').value.trim(),
-      optionalIngredients: document.getElementById('ed-optIng').value.trim(),
+      mainIngredients: document.getElementById('ed-mainIng').value.trim().replace(/[,、，]\s*$/, ''),
+      optionalIngredients: document.getElementById('ed-optIng').value.trim().replace(/[,、，]\s*$/, ''),
       remakeFrom: document.getElementById('ed-remakeFrom').value.trim(),
       seasonings: document.getElementById('ed-seasonings').value.trim(),
       notes: document.getElementById('ed-notes').value.trim(),
@@ -1629,33 +1690,38 @@
     showLoading(true);
     apiCall('saveRecipe', rec).then(data => {
       if (!data) return;
-      DB = data; rebuildDictionaries(); initComboPool(); renderAll(); closeModal('modal-editor'); showLoading(false); toast('レシピを保存しました！');
+      DB = data; initComboPool(); renderAll(); closeModal('modal-editor'); showLoading(false); toast('レシピを保存しました！');
     }).catch(e => { showLoading(false); alert(e.message); });
   }
 
   function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-  // ========== 3. COMBO TAB (仕様①・④・⑤) ==========
+  // ========== 3. COMBO TAB ==========
   function initComboPool() {
     const cutoff = shiftDateStr(todayStr(), -4);
-    const pool = new Set();
-    // #外食ログを除外し、レシピの必須食材（mainIngredients）のみ自動抽出
+    const poolMap = new Map(); // norm -> displayName
+    const addPool = (s) => {
+      const n = normKana(s);
+      if (n && !poolMap.has(n)) poolMap.set(n, s);
+    };
+
+    const primaries = getPrimaryRecipes();
     DB.logs.filter(l => l.date >= cutoff && !isEatingOutLog(l)).forEach(l => {
       splitItems(l.menu).forEach(m => {
-        if (!IGNORED_MENUS.has(m) && m !== 'パン') pool.add(m);
+        if (!EXCLUDE_MENU_WORDS.has(m) && m !== 'パン') addPool(m);
+        // 紐づくレシピの「必須食材のみ」を余り食材プールへ自動抽出
+        const rec = (l.recipeId && DB.recipes.find(r => r.id === l.recipeId))
+          || primaries.find(r => normKana(r.name) === normKana(m) || splitItems(r.aliases).some(a => normKana(a) === normKana(m)));
+        if (rec) splitItems(rec.mainIngredients).forEach(i => addPool(i));
       });
-      const rec = DB.recipes.find(r =>
-        (l.recipeId && r.id === l.recipeId) ||
-        (r.isPrimary && normKana(l.menu).includes(normKana(r.name)))
-      );
-      if (rec) splitItems(rec.mainIngredients).forEach(i => pool.add(i));
     });
-    if (pool.size === 0) {
-      DB.recipes.filter(r => r.isPrimary && !r.remakeFrom).slice(0, 3).forEach(r => {
-        splitItems(r.mainIngredients).forEach(i => pool.add(i));
+
+    if (poolMap.size === 0) {
+      primaries.slice(0, 3).forEach(r => {
+        splitItems(r.mainIngredients).forEach(i => addPool(i));
       });
     }
-    comboState.allPool = Array.from(pool);
+    comboState.allPool = Array.from(poolMap.values());
     comboState.activeSet = new Set(comboState.allPool);
   }
 
@@ -1668,8 +1734,13 @@
     const el = document.getElementById('combo-add-ing');
     const val = el.value.trim();
     if (!val) return;
-    if (!comboState.allPool.includes(val)) comboState.allPool.push(val);
-    comboState.activeSet.add(val);
+    const existing = comboState.allPool.find(x => normKana(x) === normKana(val));
+    if (existing) {
+      comboState.activeSet.add(existing);
+    } else {
+      comboState.allPool.push(val);
+      comboState.activeSet.add(val);
+    }
     el.value = '';
     document.getElementById('combo-ing-suggest').classList.remove('open');
     renderComboTab();
@@ -1692,39 +1763,33 @@
     ).join('') || '<span style="font-size:13px; color:var(--sub);">食材を追加してみてください</span>';
 
     const activeNorms = new Set(Array.from(comboState.activeSet).map(normKana));
-    const hasInPool = (name) => activeNorms.has(normKana(name));
-
-    const primaries = DB.recipes.filter(r => r.isPrimary);
+    const primaries = getPrimaryRecipes();
     const results = [];
 
     primaries.forEach(r => {
       if (!comboState.includeDessert && r.category === 'デザート') return;
       if (comboState.quickOnly && r.effort !== 'サクッと') return;
 
-      // 仕様①：リメイク料理は「本体（remakeFrom）」が手元に無い場合は除外
-      if (r.remakeFrom && !hasInPool(r.remakeFrom)) return;
+      // リメイク制御：本体（remakeFrom）が手元になければ除外
+      if (r.remakeFrom && !activeNorms.has(normKana(r.remakeFrom))) return;
 
-      const reqIngs = splitItems(r.mainIngredients);
-      const optIngs = splitItems(r.optionalIngredients);
+      const reqs = splitItems(r.mainIngredients);
+      const opts = splitItems(r.optionalIngredients);
+      if (!r.remakeFrom && !reqs.length && !opts.length) return;
 
       const matched = [];
-      if (r.remakeFrom) matched.push(`${r.remakeFrom}(本体)`);
-
-      // 必須食材の一致・不足
       const missing = [];
-      reqIngs.forEach(x => {
-        if (hasInPool(x)) matched.push(x);
+      if (r.remakeFrom) matched.push(r.remakeFrom);
+
+      reqs.forEach(x => {
+        if (activeNorms.has(normKana(x))) matched.push(x);
         else missing.push(x);
       });
-
-      // 仕様⑤：任意食材は一致には数えるが、不足（買い足し）には入れない
-      optIngs.forEach(x => {
-        if (hasInPool(x)) matched.push(`${x}(任意)`);
+      opts.forEach(x => {
+        if (activeNorms.has(normKana(x))) matched.push(x + '(任意)');
       });
 
-      if (matched.length > 0) {
-        results.push({ r, matched, missing });
-      }
+      if (matched.length > 0) results.push({ r, matched, missing });
     });
 
     results.sort((a,b) => a.missing.length - b.missing.length || b.matched.length - a.matched.length);
@@ -1760,32 +1825,37 @@
     }).catch(e => { showLoading(false); alert(e.message); });
   }
 
-  // 仕様①：献立ガチャからリメイク料理を除外
   function spinGacha() {
     const cutoff = shiftDateStr(todayStr(), -14);
-    const recentMenus = new Set(DB.logs.filter(l => l.date >= cutoff).map(l => normKana(l.menu)));
-    let pool = DB.recipes.filter(r =>
-      r.isPrimary &&
-      !r.remakeFrom &&
-      (comboState.includeDessert || r.category !== 'デザート') &&
-      !recentMenus.has(normKana(r.name))
-    );
-    if (pool.length === 0) {
-      pool = DB.recipes.filter(r => r.isPrimary && !r.remakeFrom && (comboState.includeDessert || r.category !== 'デザート'));
-    }
+    const recentMenus = new Set();
+    DB.logs.filter(l => l.date >= cutoff && !isEatingOutLog(l)).forEach(l => {
+      splitItems(l.menu).forEach(m => recentMenus.add(normKana(m)));
+    });
+    // リメイク料理はガチャから除外
+    const basePool = getPrimaryRecipes().filter(r => !r.remakeFrom && (comboState.includeDessert || r.category !== 'デザート'));
+    let pool = basePool.filter(r => !recentMenus.has(normKana(r.name)));
+    if (pool.length === 0) pool = basePool;
     const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, 3);
-    document.getElementById('gacha-results').innerHTML = shuffled.length
+    const gachaEl = document.getElementById('gacha-results');
+    gachaEl.classList.remove('gacha-anim');
+    void gachaEl.offsetWidth;
+    gachaEl.innerHTML = shuffled.length
       ? shuffled.map(r => `<div class="ing-row" style="cursor:pointer;" onclick="openRecipeDetail('${esc(r.id)}')"><span><strong>${esc(r.name)}</strong> <span class="badge">${effortBadge(r.effort)}</span></span><span style="font-size:12px; color:var(--sub);">見る ›</span></div>`).join('')
       : '<div style="font-size:13px; color:var(--sub);">レシピを登録すると提案されます</div>';
+    gachaEl.classList.add('gacha-anim');
   }
 
   // ========== 4. SHOP TAB ==========
   function checkDupShop() {
-    const q = normKana(document.getElementById('shop-input').value);
+    const q = normKana(document.getElementById('shop-input').value || '');
     const banner = document.getElementById('dup-warning');
     if (!q) { banner.style.display = 'none'; return; }
     const cutoff = shiftDateStr(todayStr(), -14);
-    const hit = DB.shopping.find(s => s.status === '購入済' && s.boughtAt >= cutoff && (normKana(s.name).includes(q) || q.includes(normKana(s.name))));
+    const hit = DB.shopping.find(s => {
+      if (s.status !== '購入済' || s.boughtAt < cutoff) return false;
+      const sn = normKana(s.name);
+      return sn.includes(q) || q.includes(sn);
+    });
     if (hit) {
       banner.innerHTML = `⚠️ 重複買い注意：「<strong>${esc(hit.name)}</strong>」は ${esc(hit.boughtAt)} に購入済みです！`;
       banner.style.display = 'block';
@@ -1866,8 +1936,8 @@
       DB.logs.forEach(l => rows.push([l.date, l.mealTime, l.menu, l.recipeId, l.tags, l.memo]));
     } else {
       filename = `レシピ_${todayStr()}.csv`;
-      rows.push(['レシピID','料理名','バージョン','親ID','決定版','出典種別','出典URL','手間','区分','タグ','必須食材','調味料・材料','手順・変更メモ','リメイク元','更新日','任意食材']);
-      DB.recipes.forEach(r => rows.push([r.id, r.name, r.version, r.parentId, r.isPrimary, r.sourceType, r.sourceUrl, r.effort, r.category, r.tags, r.mainIngredients, r.seasonings, r.notes, r.remakeFrom, r.updatedAt, r.optionalIngredients || '']));
+      rows.push(['レシピID','料理名','バージョン','親ID','決定版','出典種別','出典URL','手間','区分','タグ','主要食材','調味料・材料','手順・変更メモ','リメイク元','更新日','任意食材','よみ・別名']);
+      DB.recipes.forEach(r => rows.push([r.id, r.name, r.version, r.parentId, r.isPrimary, r.sourceType, r.sourceUrl, r.effort, r.category, r.tags, r.mainIngredients, r.seasonings, r.notes, r.remakeFrom, r.updatedAt, r.optionalIngredients, r.aliases]));
     }
     const csvContent = '\uFEFF' + rows.map(r => r.map(v => `"${String(v||'').replace(/"/g,'""')}"`).join(',')).join('\r\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
