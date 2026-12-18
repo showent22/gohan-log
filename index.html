@@ -748,6 +748,13 @@
     if (menu === '飲み会' || menu === 'なし') return true;
     return false;
   }
+  function isReadyMadeLog(log) {
+    const tags = String(log.tags || '').split(/\s+/);
+    return tags.includes('#既製品');
+  }
+  function isNonCookingLog(log) {
+    return isEatingOutLog(log) || isReadyMadeLog(log);
+  }
   function effortBadge(eff) {
     if (eff === 'サクッと') return '⚡サクッと';
     if (eff === 'ガッツリ') return '🍲ガッツリ';
@@ -850,13 +857,14 @@
   }
 
   // 過去ログから「メニュー名 → { name, tags, count, lastDate, isEatingOut }」を構築
-  function buildPastMenuMap(includeEatingOut = true) {
+  function buildPastMenuMap(includeNonCooking = true) {
     const map = new Map(); // normName -> obj
     // 日付昇順で走査して最新タグを上書き
     const sorted = [...DB.logs].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.rowIndex - b.rowIndex));
     sorted.forEach(l => {
       const eatingOut = isEatingOutLog(l);
-      if (!includeEatingOut && eatingOut) return;
+      const readyMade = isReadyMadeLog(l);
+      if (!includeNonCooking && (eatingOut || readyMade)) return;
       const items = splitItems(l.menu);
       items.forEach(item => {
         if (!item || EXCLUDE_MENU_WORDS.has(item)) return;
@@ -864,13 +872,14 @@
         const prev = map.get(key);
         const tags = String(l.tags || '').trim();
         if (!prev) {
-          map.set(key, { name: item, tags: tags, count: 1, lastDate: l.date, isEatingOut: eatingOut });
+          map.set(key, { name: item, tags: tags, count: 1, lastDate: l.date, isEatingOut: eatingOut, isReadyMade: readyMade });
         } else {
           prev.name = item; // 最新表記を採用
           if (tags) prev.tags = tags;
           prev.count += 1;
           prev.lastDate = l.date;
           prev.isEatingOut = eatingOut;
+          prev.isReadyMade = readyMade;
         }
       });
     });
@@ -1087,19 +1096,21 @@
         .slice(0, 6);
 
       pastHits.forEach(p => {
+        const sType = p.isEatingOut ? 'out' : (p.isReadyMade ? 'ready' : 'log');
+        const prefix = p.isEatingOut ? '外食・' : (p.isReadyMade ? '既製品・' : '');
         suggestions.push({
-          type: p.isEatingOut ? 'out' : 'log',
+          type: sType,
           name: p.name,
           tags: p.tags || '',
           recipeId: '',
-          sub: `${p.isEatingOut ? '外食・' : ''}過去${p.count}回`
+          sub: `${prefix}過去${p.count}回`
         });
       });
 
       const top = suggestions.slice(0, 8);
       if (top.length) {
         listEl.innerHTML = top.map((s, idx) => {
-          const ico = s.type === 'recipe' ? '🍳' : (s.type === 'out' ? '🍽️' : '📝');
+          const ico = s.type === 'recipe' ? '🍳' : (s.type === 'out' ? '🍽️' : (s.type === 'ready' ? '🛍️' : '📝'));
           return `<div class="suggest-item" onmousedown="event.preventDefault(); selectMenuSuggestion(${idx})">
             <div style="min-width:0; flex:1;">
               <div class="suggest-main">${ico} ${esc(s.name)}</div>
@@ -1157,7 +1168,7 @@
   }
 
   function renderTagChips() {
-    const baseTags = ['#和食', '#洋食', '#中華', '#麺類', '#鶏肉', '#豚肉', '#魚', '#外食', '#デザート'];
+    const baseTags = ['#和食', '#洋食', '#中華', '#麺類', '#鶏肉', '#豚肉', '#魚', '#外食', '#既製品', '#デザート'];
     const counts = {};
     DB.logs.forEach(l => {
       String(l.tags || '').split(/\s+/).filter(t => t.startsWith('#')).forEach(t => counts[t] = (counts[t]||0)+1);
@@ -1379,7 +1390,7 @@
     document.getElementById('edit-log-tags').value = log.tags || '';
     document.getElementById('edit-log-memo').value = log.memo || '';
 
-    const baseTags = ['#和食', '#洋食', '#中華', '#麺類', '#鶏肉', '#豚肉', '#魚', '#外食', '#デザート'];
+    const baseTags = ['#和食', '#洋食', '#中華', '#麺類', '#鶏肉', '#豚肉', '#魚', '#外食', '#既製品', '#デザート'];
     const counts = {};
     DB.logs.forEach(l => {
       String(l.tags || '').split(/\s+/).filter(t => t.startsWith('#')).forEach(t => counts[t] = (counts[t]||0)+1);
@@ -1706,7 +1717,7 @@
     };
 
     const primaries = getPrimaryRecipes();
-    DB.logs.filter(l => l.date >= cutoff && !isEatingOutLog(l)).forEach(l => {
+    DB.logs.filter(l => l.date >= cutoff && !isNonCookingLog(l)).forEach(l => {
       splitItems(l.menu).forEach(m => {
         if (!EXCLUDE_MENU_WORDS.has(m) && m !== 'パン') addPool(m);
         // 紐づくレシピの「必須食材のみ」を余り食材プールへ自動抽出
@@ -1828,7 +1839,7 @@
   function spinGacha() {
     const cutoff = shiftDateStr(todayStr(), -14);
     const recentMenus = new Set();
-    DB.logs.filter(l => l.date >= cutoff && !isEatingOutLog(l)).forEach(l => {
+    DB.logs.filter(l => l.date >= cutoff && !isNonCookingLog(l)).forEach(l => {
       splitItems(l.menu).forEach(m => recentMenus.add(normKana(m)));
     });
     // リメイク料理はガチャから除外
