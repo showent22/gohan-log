@@ -1708,8 +1708,23 @@
   function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
   // ========== 3. COMBO TAB ==========
+  function loadComboOffSet() {
+    try {
+      const raw = localStorage.getItem('gohanComboOff');
+      return new Set(raw ? JSON.parse(raw) : []);
+    } catch (e) {
+      return new Set();
+    }
+  }
+  function saveComboOffSet(offSet) {
+    try {
+      localStorage.setItem('gohanComboOff', JSON.stringify(Array.from(offSet)));
+    } catch (e) {}
+  }
+
   function initComboPool() {
-    const cutoff = shiftDateStr(todayStr(), -4);
+    const ingCutoff = shiftDateStr(todayStr(), -4);
+    const dishCutoff = shiftDateStr(todayStr(), -1);
     const poolMap = new Map(); // norm -> displayName
     const addPool = (s) => {
       const n = normKana(s);
@@ -1717,10 +1732,13 @@
     };
 
     const primaries = getPrimaryRecipes();
-    DB.logs.filter(l => l.date >= cutoff && !isNonCookingLog(l)).forEach(l => {
+    DB.logs.filter(l => l.date >= ingCutoff && !isNonCookingLog(l)).forEach(l => {
       splitItems(l.menu).forEach(m => {
-        if (!EXCLUDE_MENU_WORDS.has(m) && m !== 'パン') addPool(m);
-        // 紐づくレシピの「必須食材のみ」を余り食材プールへ自動抽出
+        // 残り料理は昨日〜今日（2日間）のみ抽出
+        if (l.date >= dishCutoff && !EXCLUDE_MENU_WORDS.has(m) && m !== 'パン') {
+          addPool(m);
+        }
+        // 紐づくレシピの「必須食材のみ」を余り食材プールへ自動抽出（直近4日間）
         const rec = (l.recipeId && DB.recipes.find(r => r.id === l.recipeId))
           || primaries.find(r => normKana(r.name) === normKana(m) || splitItems(r.aliases).some(a => normKana(a) === normKana(m)));
         if (rec) splitItems(rec.mainIngredients).forEach(i => addPool(i));
@@ -1733,18 +1751,43 @@
       });
     }
     comboState.allPool = Array.from(poolMap.values());
-    comboState.activeSet = new Set(comboState.allPool);
+
+    // OFF状態を復元（抽出期間から外れた古いOFF履歴は自動で掃除）
+    const savedOff = loadComboOffSet();
+    const prunedOff = new Set();
+    comboState.activeSet = new Set();
+    comboState.allPool.forEach(item => {
+      const n = normKana(item);
+      if (savedOff.has(n)) {
+        prunedOff.add(n);
+      } else {
+        comboState.activeSet.add(item);
+      }
+    });
+    saveComboOffSet(prunedOff);
   }
 
   function togglePoolItem(item) {
-    if (comboState.activeSet.has(item)) comboState.activeSet.delete(item);
-    else comboState.activeSet.add(item);
+    const offSet = loadComboOffSet();
+    const n = normKana(item);
+    if (comboState.activeSet.has(item)) {
+      comboState.activeSet.delete(item);
+      offSet.add(n);
+    } else {
+      comboState.activeSet.add(item);
+      offSet.delete(n);
+    }
+    saveComboOffSet(offSet);
     renderComboTab();
   }
   function addManualIngredient() {
     const el = document.getElementById('combo-add-ing');
     const val = el.value.trim();
     if (!val) return;
+    const offSet = loadComboOffSet();
+    offSet.delete(normKana(val));
+    saveComboOffSet(offSet);
+
     const existing = comboState.allPool.find(x => normKana(x) === normKana(val));
     if (existing) {
       comboState.activeSet.add(existing);
